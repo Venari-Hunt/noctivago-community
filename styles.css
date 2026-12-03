@@ -32,13 +32,13 @@ select.cm-field { padding-right: 8px; }
 .cm-ta { height: 80px; padding-block: 8px; resize: vertical; }
 
 .cm-b { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 32px; padding-inline: 12px; border: 0; border-radius: var(--radius); background: var(--surface-hover); color: var(--text); font: inherit; font-weight: 600; font-size: 13px; cursor: pointer; white-space: nowrap; transition: background 120ms cubic-bezier(.2,.8,.2,1); }
-.cm-b:hover { background: #36363d; }
-.cm-b:active { background: #28282e; }
+.cm-b:hover { background: var(--surface-raised, #36363d); }
+.cm-b:active { background: var(--surface-pressed, #28282e); }
 .cm-b.cm-ghost { background: transparent; color: var(--text-dim); }
 .cm-b.cm-ghost:hover { background: var(--surface-alt); color: var(--text); }
 .cm-b.cm-pri { background: var(--tint); color: var(--tint-ink); }
-.cm-b.cm-pri:hover { background: #473a17; }
-.cm-b.cm-pri:active { background: #30270f; }
+.cm-b.cm-pri:hover { background: var(--tint-hover, #473a17); }
+.cm-b.cm-pri:active { background: var(--accent-soft-press, #30270f); }
 .cm-b:disabled { opacity: .38; cursor: not-allowed; }
 .cm-b.cm-sm { height: 24px; padding-inline: 8px; font-size: 12px; }
 
@@ -52,7 +52,7 @@ select.cm-field { padding-right: 8px; }
 .cm-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); justify-content: center; gap: 12px; }
 .cm-pcard { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 12px 12px; border: 0; border-radius: 12px; background: var(--surface-alt); text-align: center; min-width: 0; transition: background 120ms cubic-bezier(.2,.8,.2,1); }
 .cm-pcard:hover { background: var(--surface-hover); }
-.cm-pcard:hover .cm-chip { background: #36363d; }
+.cm-pcard:hover .cm-chip { background: var(--surface-raised, #36363d); }
 .cm-print { display: flex; align-items: flex-end; justify-content: center; gap: 3px; height: 64px; margin-bottom: 8px; }
 .cm-print i { width: 5px; border-radius: 2px; background: #6a6a72; }
 .cm-pname { max-width: 100%; font-size: 16px; line-height: 24px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
