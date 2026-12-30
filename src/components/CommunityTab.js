@@ -32,7 +32,7 @@ export default class CommunityPlugin {
     this.shareSounds = null
     this.shareMarkHeaviest = false
     this.cutSet = new Set()
-    this.maxUploadBytes = 50 * 1024 * 1024
+    this.maxUploadBytes = 80 * 1024 * 1024 // the app's own limit (src/main/community/bundle.js)
   }
 
   async onload() {
@@ -175,7 +175,7 @@ export default class CommunityPlugin {
     this.observer = new IntersectionObserver((entries) => {
       if (entries[0]?.isIntersecting) this.loadMore()
     })
-    this.observer.observe(this.els.sentinel)
+    this.watchSentinel()
 
     this.init()
   }
@@ -213,6 +213,8 @@ export default class CommunityPlugin {
     if (!this.available) return
     this.page = 0
     this.hasMore = false
+    // Kept for the next pages: the box can hold other words by then, typed but not searched.
+    this.asked = { query: this.els.query.value.trim(), sort: this.els.sort.value }
     this.requestId += 1
     this.loading = false
     this.els.results.replaceChildren()
@@ -231,8 +233,7 @@ export default class CommunityPlugin {
     let result
     try {
       result = await this.api.community.list({
-        query: this.els.query.value.trim(),
-        sort: this.els.sort.value,
+        ...this.asked,
         page: this.page + 1,
         pageSize: PAGE_SIZE
       })
@@ -252,11 +253,19 @@ export default class CommunityPlugin {
     const count = this.els.results.children.length
     this.els.status.textContent =
       count === 0
-        ? this.els.query.value.trim()
+        ? this.asked.query
           ? 'No presets match that search.'
           : 'No presets shared yet. Be the first!'
         : plural(count, 'preset')
     this.els.sentinel.hidden = !this.hasMore
+    if (result.results.length > 0) this.watchSentinel()
+  }
+
+  // The observer only speaks up when the end of the list comes into view. Asked again after each page, it also says so
+  // when the page was too short to push the end out of view (a tall window), or nothing more would ever load.
+  watchSentinel() {
+    this.observer?.unobserve(this.els.sentinel)
+    this.observer?.observe(this.els.sentinel)
   }
 
   renderCard(preset, { mine }) {
@@ -409,6 +418,7 @@ export default class CommunityPlugin {
   // --- my uploads -----------------------------------------------------------
 
   async loadMine() {
+    const loadNo = (this.mineLoads = (this.mineLoads ?? 0) + 1)
     this.els.mineStatus.textContent = 'Loading…'
     this.els.mineResults.replaceChildren()
     let result
@@ -417,6 +427,7 @@ export default class CommunityPlugin {
     } catch (err) {
       result = { ok: false, error: err?.message }
     }
+    if (loadNo !== this.mineLoads) return // opened again meanwhile: that one fills the list
     if (!result.ok) {
       this.els.mineStatus.textContent = result.error || 'Could not load your uploads.'
       return
